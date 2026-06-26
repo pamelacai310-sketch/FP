@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f5f7fa" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <title>家庭财富规划</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script defer src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <script defer src="./app.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="topbar-main">
+          <button class="icon-button quiet" type="button" aria-label="返回CRM">
+            <i data-lucide="chevron-left"></i>
+          </button>
+          <div class="title-stack">
+            <span class="eyebrow">CRM 360 / 财富规划</span>
+            <h1>家庭财富规划</h1>
+          </div>
+          <button class="icon-button" id="syncSnapshotBtn" type="button" aria-label="生成快照">
+            <i data-lucide="refresh-cw"></i>
+          </button>
+        </div>
+        <div class="client-strip">
+          <div>
+            <strong>王女士家庭</strong>
+            <span>客户号 C10001 · 顾问 A10001</span>
+          </div>
+          <div class="status-row" id="statusRow"></div>
+        </div>
+      </header>
+
+      <main class="content">
+        <section class="screen active" id="screen-overview" aria-labelledby="overview-title">
+          <div class="screen-heading">
+            <div>
+              <span class="eyebrow">PlanningSnapshot</span>
+              <h2 id="overview-title">规划总览</h2>
+            </div>
+            <span class="snapshot-time" id="snapshotTime">未生成快照</span>
+          </div>
+
+          <div class="action-bar">
+            <button class="primary-action" id="runSimulationBtn" type="button">
+              <i data-lucide="calculator"></i>
+              <span>运行测算</span>
+            </button>
+            <button class="secondary-action" id="savePlanBtn" type="button">
+              <i data-lucide="save"></i>
+              <span>保存方案</span>
+            </button>
+            <button class="secondary-action" id="confirmPlanBtn" type="button">
+              <i data-lucide="badge-check"></i>
+              <span>客户确认</span>
+            </button>
+          </div>
+
+          <div class="metric-grid" id="metricGrid"></div>
+
+          <div class="workflow-band">
+            <div class="section-title">
+              <h3>执行链路</h3>
+              <span id="planStatusText">draft</span>
+            </div>
+            <div class="stepper" id="workflowStepper"></div>
+          </div>
+
+          <div class="two-column">
+            <article class="panel">
+              <div class="section-title">
+                <h3>客户主档</h3>
+                <span>只读引用</span>
+              </div>
+              <dl class="profile-list">
+                <div>
+                  <dt>证件号</dt>
+                  <dd>3101**********18</dd>
+                </div>
+                <div>
+                  <dt>手机号</dt>
+                  <dd>138****6721</dd>
+                </div>
+                <div>
+                  <dt>家庭成员</dt>
+                  <dd>本人、配偶、子女 1 人、父母 2 人</dd>
+                </div>
+                <div>
+                  <dt>年收入</dt>
+                  <dd>180 万元</dd>
+                </div>
+              </dl>
+            </article>
+
+            <article class="panel">
+              <div class="section-title">
+                <h3>准入状态</h3>
+                <span>CDD / 适当性</span>
+              </div>
+              <div class="gate-controls">
+                <label>
+                  <span>CDD</span>
+                  <select id="cddSelect">
+                    <option value="passed">passed</option>
+                    <option value="expired">expired</option>
+                    <option value="failed">failed</option>
+                    <option value="high_risk">high_risk</option>
+                    <option value="unknown">unknown</option>
+                  </select>
+                </label>
+                <label>
+                  <span>风险测评</span>
+                  <select id="riskSelect">
+                    <option value="valid">valid</option>
+                    <option value="expired">expired</option>
+                    <option value="missing">missing</option>
+                    <option value="mismatch">mismatch</option>
+                  </select>
+                </label>
+              </div>
+              <div class="gate-summary" id="gateSummary"></div>
+            </article>
+          </div>
+
+          <div class="phase-grid">
+            <article class="phase-card">
+              <span>Phase 1</span>
+              <strong>只读聚合与规划</strong>
+              <p>CRM、SSO、CDD、风险测评、保单、基金持仓、目标与测算。</p>
+            </article>
+            <article class="phase-card">
+              <span>Phase 2</span>
+              <strong>意向单与跳转</strong>
+              <p>保险/基金预校验、客户确认、深链接、审计证据包。</p>
+            </article>
+            <article class="phase-card">
+              <span>Phase 3</span>
+              <strong>回写闭环</strong>
+              <p>外部回写、ReservationLedger、历史方案、重算提醒。</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="screen" id="screen-goals" aria-labelledby="goals-title">
+          <div class="screen-heading">
+            <div>
+              <span class="eyebrow">GoalRegistry</span>
+              <h2 id="goals-title">目标负债表</h2>
+            </div>
+            <button class="small-action" id="aggregateGoalsBtn" type="button">
+              <i data-lucide="layers"></i>
+              <span>聚合目标</span>
+            </button>
+          </div>
+          <div class="goal-list" id="goalList"></div>
+        </section>
+
+        <section class="screen" id="screen-allocation" aria-labelledby="allocation-title">
+          <div class="screen-heading">
+            <div>
+              <span class="eyebrow">AllocationEngine</span>
+              <h2 id="allocation-title">资产配置测算</h2>
+            </div>
+            <div class="segmented" id="scenarioControl" aria-label="情景">
+              <button class="active" type="button" data-scenario="neutral">均衡</button>
+              <button type="button" data-scenario="conservative">保守</button>
+              <button type="button" data-scenario="growth">进取</button>
+            </div>
+          </div>
+
+          <div class="allocation-visual">
+            <div class="bucket-bars" id="bucketBars"></div>
+            <div class="budget-panel" id="budgetPanel"></div>
+          </div>
+
+          <article class="panel">
+            <div class="section-title">
+              <h3>运营参数</h3>
+              <span>AssumptionVersion v2026.06</span>
+            </div>
+            <div class="assumption-list" id="assumptionList"></div>
+          </article>
+
+          <article class="panel">
+            <div class="section-title">
+              <h3>统一资产视图</h3>
+              <span>FinancialSnapshot</span>
+            </div>
+            <div class="asset-list" id="assetList"></div>
+          </article>
+
+          <article class="panel">
+            <div class="section-title">
+              <h3>产品映射</h3>
+              <span>正式交易在外部系统完成</span>
+            </div>
+            <div class="product-list" id="productList"></div>
+          </article>
+        </section>
+
+        <section class="screen" id="screen-intents" aria-labelledby="intents-title">
+          <div class="screen-heading">
+            <div>
+              <span class="eyebrow">ProductIntent</span>
+              <h2 id="intents-title">意向单与跳转</h2>
+            </div>
+            <span class="snapshot-time" id="intentGateLabel">预校验</span>
+          </div>
+
+          <div class="intent-grid" id="intentGrid"></div>
+
+          <article class="panel">
+            <div class="section-title">
+              <h3>交易边界</h3>
+              <span>系统主权</span>
+            </div>
+            <div class="boundary-list">
+              <div>
+                <i data-lucide="shield-check"></i>
+                <span>健康告知、核保、投保、保险双录由保险系统完成。</span>
+              </div>
+              <div>
+                <i data-lucide="landmark"></i>
+                <span>基金风险揭示、费用披露、申购、定投、基金双录由基金交易系统完成。</span>
+              </div>
+              <div>
+                <i data-lucide="file-lock-2"></i>
+                <span>平台只保存规划快照、意向、跳转记录、recording_id 与回写摘要。</span>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <section class="screen" id="screen-audit" aria-labelledby="audit-title">
+          <div class="screen-heading">
+            <div>
+              <span class="eyebrow">AuditEvidenceBundle</span>
+              <h2 id="audit-title">审计留痕</h2>
+            </div>
+            <button class="small-action" id="exportAuditBtn" type="button">
+              <i data-lucide="archive"></i>
+              <span>生成证据包</span>
+            </button>
+          </div>
+
+          <div class="evidence-grid" id="evidenceGrid"></div>
+
+          <article class="panel">
+            <div class="section-title">
+              <h3>操作日志</h3>
+              <span id="auditCount">0 条</span>
+            </div>
+            <div class="audit-list" id="auditList"></div>
+          </article>
+
+          <article class="panel">
+            <div class="section-title">
+              <h3>异常码</h3>
+              <span>关键拦截</span>
+            </div>
+            <div class="error-grid" id="errorGrid"></div>
+          </article>
+        </section>
+      </main>
+
+      <nav class="bottom-nav" aria-label="主导航">
+        <button class="active" type="button" data-target="overview">
+          <i data-lucide="layout-dashboard"></i>
+          <span>总览</span>
+        </button>
+        <button type="button" data-target="goals">
+          <i data-lucide="target"></i>
+          <span>目标</span>
+        </button>
+        <button type="button" data-target="allocation">
+          <i data-lucide="pie-chart"></i>
+          <span>配置</span>
+        </button>
+        <button type="button" data-target="intents">
+          <i data-lucide="send"></i>
+          <span>意向</span>
+        </button>
+        <button type="button" data-target="audit">
+          <i data-lucide="scroll-text"></i>
+          <span>审计</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <dialog class="jump-dialog" id="jumpDialog">
+      <div class="modal-head">
+        <div>
+          <span class="eyebrow">DeepLink Context</span>
+          <h3 id="jumpTitle">外部系统跳转</h3>
+        </div>
+        <button class="icon-button quiet" id="closeDialogBtn" type="button" aria-label="关闭">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <pre id="jumpPayload"></pre>
+      <button class="primary-action full" id="mockCallbackBtn" type="button">
+        <i data-lucide="message-square-reply"></i>
+        <span>模拟回写</span>
+      </button>
+    </dialog>
+  </body>
+</html>
